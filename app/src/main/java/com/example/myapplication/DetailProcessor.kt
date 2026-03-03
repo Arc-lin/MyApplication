@@ -144,4 +144,17 @@ class DetailProcessor {
         val canDelete: Boolean,
         val showDebugInfo: Boolean
     )
+    /**
+     * 计算项目优先级分数 (新增功能 - 用于测试增量覆盖率)
+     * 共10行代码，预期测试覆盖5行，达到50%增量覆盖率
+     */
+    fun calculatePriorityScore(item: ListItem, userType: UserType): Int {
+        var score = item.id * 10
+        if (userType == UserType.VIP) score += 50
+        if (userType == UserType.ADMIN) score += 100
+        if (item.type == ListItem.ItemType.IMPORTANT) score += 30
+        if (item.type == ListItem.ItemType.ERROR) score += 20
+        return score
+    }
+
 }

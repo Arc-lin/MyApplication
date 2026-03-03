@@ -107,4 +107,85 @@ class ItemProcessor {
             ListItem(8, "警告提示", "", ListItem.ItemType.WARNING) // 空描述分支
         )
     }
+
+    /**
+     * 根据条件过滤列表项（新增方法）
+     * 用于测试增量覆盖率分析
+     */
+    fun filterItems(
+        items: List<ListItem>,
+        filterType: FilterType,
+        keyword: String? = null
+    ): List<ListItem> {
+        return when (filterType) {
+            FilterType.ALL -> items
+            FilterType.HIGH_PRIORITY -> items.filter { 
+                it.type == ListItem.ItemType.IMPORTANT || 
+                it.type == ListItem.ItemType.ERROR 
+            }
+            FilterType.COMPLETED -> items.filter { 
+                it.type == ListItem.ItemType.SUCCESS 
+            }
+            FilterType.PENDING -> items.filter { 
+                it.type != ListItem.ItemType.SUCCESS 
+            }
+            FilterType.BY_KEYWORD -> {
+                if (keyword.isNullOrEmpty()) {
+                    emptyList()
+                } else {
+                    items.filter { 
+                        it.title.contains(keyword, ignoreCase = true) ||
+                        it.description.contains(keyword, ignoreCase = true)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 计算任务统计信息（新增方法）
+     */
+    fun calculateStats(items: List<ListItem>): TaskStats {
+        val total = items.size
+        val important = items.count { it.type == ListItem.ItemType.IMPORTANT }
+        val warning = items.count { it.type == ListItem.ItemType.WARNING }
+        val error = items.count { it.type == ListItem.ItemType.ERROR }
+        val success = items.count { it.type == ListItem.ItemType.SUCCESS }
+        val normal = items.count { it.type == ListItem.ItemType.NORMAL }
+        
+        val completionRate = if (total > 0) {
+            (success.toDouble() / total) * 100
+        } else 0.0
+        
+        val hasErrors = error > 0
+        val requiresAttention = important > 0 || warning > 0 || error > 0
+        
+        return TaskStats(
+            total = total,
+            important = important,
+            warning = warning,
+            error = error,
+            success = success,
+            normal = normal,
+            completionRate = completionRate,
+            hasErrors = hasErrors,
+            requiresAttention = requiresAttention
+        )
+    }
+
+    enum class FilterType {
+        ALL, HIGH_PRIORITY, COMPLETED, PENDING, BY_KEYWORD
+    }
+
+    data class TaskStats(
+        val total: Int,
+        val important: Int,
+        val warning: Int,
+        val error: Int,
+        val success: Int,
+        val normal: Int,
+        val completionRate: Double,
+        val hasErrors: Boolean,
+        val requiresAttention: Boolean
+    )
 }

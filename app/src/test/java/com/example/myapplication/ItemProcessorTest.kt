@@ -67,10 +67,60 @@ class ItemProcessorTest {
         assertTrue(results[1].contains("Success"))
     }
     
+    // ========== 新增方法的测试（部分覆盖） ==========
+    
+    @Test
+    fun testFilterItems_All() {
+        // 测试过滤所有项
+        val items = processor.getSampleItems()
+        val result = processor.filterItems(items, ItemProcessor.FilterType.ALL)
+        
+        assertEquals(items.size, result.size)
+    }
+    
+    @Test
+    fun testFilterItems_ByKeyword() {
+        // 测试按关键词过滤
+        val items = listOf(
+            ListItem(1, "任务一", "描述", ListItem.ItemType.NORMAL),
+            ListItem(2, "任务二", "关键词在这里", ListItem.ItemType.NORMAL)
+        )
+        val result = processor.filterItems(items, ItemProcessor.FilterType.BY_KEYWORD, "关键词")
+        
+        assertEquals(1, result.size)
+        assertEquals("任务二", result[0].title)
+    }
+    
+    @Test
+    fun testCalculateStats() {
+        // 测试统计计算
+        val items = listOf(
+            ListItem(1, "任务1", "", ListItem.ItemType.NORMAL),
+            ListItem(2, "任务2", "", ListItem.ItemType.SUCCESS),
+            ListItem(3, "任务3", "", ListItem.ItemType.ERROR)
+        )
+        val stats = processor.calculateStats(items)
+        
+        assertEquals(3, stats.total)
+        assertEquals(1, stats.success)
+        assertEquals(1, stats.error)
+        assertEquals(1, stats.normal)
+        assertTrue(stats.hasErrors)
+        assertTrue(stats.requiresAttention)
+    }
+    
     // 注意：以下测试被故意省略，导致不完全覆盖：
+    // ========== 原有未覆盖的方法 ==========
     // - testProcessImportantItem_invalidId (重要项 ID <= 0 分支)
     // - testProcessWarningItem_emptyDescription (警告项空描述分支)
     // - testProcessWarningItem_longDescription (警告项长描述分支)
     // - testProcessErrorItem (错误项处理分支)
     // - testProcessErrorItem_critical (错误项 critical 异常分支)
+    
+    // ========== 新增未覆盖的方法 ==========
+    // - testFilterItems_HighPriority() - 高优先级过滤
+    // - testFilterItems_Completed() - 已完成过滤
+    // - testFilterItems_Pending() - 待处理过滤
+    // - testFilterItems_ByKeyword_Empty() - 空关键词分支
+    // - testCalculateStats_Empty() - 空列表统计
 }

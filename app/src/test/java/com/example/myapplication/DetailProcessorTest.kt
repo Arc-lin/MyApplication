@@ -78,5 +78,24 @@ class DetailProcessorTest {
     // ❌ testValidatePermission_Delete() - 删除权限
     // ❌ testValidatePermission_Share() - 分享权限
     // ❌ testFormatTimestamp_Long() - 长时间格式
-    // ❌ testFormatTimestamp_Relative() - 相对时间格式（所有分支）
+
+    /**
+     * 测试 calculatePriorityScore - 部分覆盖（约50%）
+     * 只测试 VIP + IMPORTANT 的情况
+     * 未测试的情况：ADMIN, NORMAL, GUEST, ERROR类型
+     */
+    @Test
+    fun testCalculatePriorityScore_VipImportant() {
+        val item = ListItem(5, "VIP重要任务", "描述", ListItem.ItemType.IMPORTANT)
+        val score = processor.calculatePriorityScore(item, DetailProcessor.UserType.VIP)
+        
+        // 预期: 5*10 + 50(VIP) + 30(IMPORTANT) = 130
+        assertEquals(130, score)
+    }
+    
+    // 故意未测试的情况（用于演示50%增量覆盖率）：
+    // ❌ testCalculatePriorityScore_Admin() - ADMIN用户
+    // ❌ testCalculatePriorityScore_Normal() - NORMAL用户  
+    // ❌ testCalculatePriorityScore_Guest() - GUEST用户
+    // ❌ testCalculatePriorityScore_ErrorType() - ERROR类型
 }

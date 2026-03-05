@@ -104,7 +104,11 @@ class ItemProcessor {
             ListItem(5, "成功通知", "数据同步完成", ListItem.ItemType.SUCCESS),
             ListItem(6, "普通任务2", "另一个普通任务", ListItem.ItemType.NORMAL),
             ListItem(7, "重要更新", "系统版本更新", ListItem.ItemType.IMPORTANT),
-            ListItem(8, "警告提示", "", ListItem.ItemType.WARNING) // 空描述分支
+            ListItem(8, "警告提示", "", ListItem.ItemType.WARNING), // 空描述分支
+            ListItem(9, "部署完成", "生产环境部署成功", ListItem.ItemType.SUCCESS),
+            ListItem(10, "代码审查", "PR #42 等待审查", ListItem.ItemType.IMPORTANT),
+            ListItem(11, "磁盘告警", "服务器磁盘使用率超过90%，请及时清理以避免服务中断", ListItem.ItemType.WARNING),
+            ListItem(12, "critical故障", "数据库连接池耗尽", ListItem.ItemType.ERROR)
         )
     }
 
